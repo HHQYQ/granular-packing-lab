@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="规则颗粒松散堆积密度工程估算器">
+  <title>颗粒堆积实验室</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <p class="eyebrow">Granular Packing Lab · 工程估算工具</p>
+        <h1>规则颗粒松散堆积密度</h1>
+        <p class="hero-copy">输入材料、颗粒与容器参数，快速估算自然松装状态下的堆积密度、孔隙率和装料质量。</p>
+      </div>
+      <div class="hero-tag">纯前端 · 无数据上传</div>
+    </header>
+
+    <main>
+      <section class="workspace" aria-label="堆积密度计算器">
+        <form id="calculator-form" class="control-panel" novalidate>
+          <div class="panel-heading">
+            <div>
+              <span class="step-index">01</span>
+              <h2>定义颗粒体系</h2>
+            </div>
+            <span class="status-dot">自然松装</span>
+          </div>
+
+          <fieldset>
+            <legend>材料参数</legend>
+            <div class="field-grid two-columns">
+              <label class="field">
+                <span>材料名称</span>
+                <select id="material-select" name="materialPreset" aria-describedby="material-binding"></select>
+                <input id="material-name" name="materialName" type="text" value="纯铝" maxlength="40" autocomplete="off" placeholder="输入自定义材料名称" aria-describedby="material-binding" hidden>
+                <small id="material-binding" class="field-hint">已关联预设密度 2.70 g/cm³</small>
+              </label>
+              <label class="field">
+                <span>材料真密度 <b>g/cm³</b></span>
+                <input id="material-density" name="density" type="number" value="2.70" min="0" step="any" inputmode="decimal" aria-describedby="density-error">
+                <small id="density-error" class="field-error"></small>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>颗粒形状</legend>
+            <div class="shape-picker" role="radiogroup" aria-label="选择颗粒形状">
+              <label class="shape-option">
+                <input type="radio" name="shape" value="sphere" checked>
+                <span class="shape-icon sphere-icon" aria-hidden="true"></span>
+                <strong>球体</strong>
+                <small>直径 d</small>
+              </label>
+              <label class="shape-option">
+                <input type="radio" name="shape" value="cube">
+                <span class="shape-icon cube-icon" aria-hidden="true"></span>
+                <strong>立方体</strong>
+                <small>边长 s</small>
+              </label>
+              <label class="shape-option">
+                <input type="radio" name="shape" value="cylinder">
+                <span class="shape-icon cylinder-icon" aria-hidden="true"></span>
+                <strong>圆柱体</strong>
+                <small>直径 d · 高度 h</small>
+              </label>
+            </div>
+
+            <div id="sphere-fields" class="dimension-group">
+              <label class="field">
+                <span>球体直径 <b>mm</b></span>
+                <input id="sphere-diameter" name="sphereDiameter" type="number" value="1" min="0.1" step="0.1" inputmode="decimal" aria-describedby="sphere-diameter-error">
+                <small id="sphere-diameter-error" class="field-error"></small>
+              </label>
+            </div>
+            <div id="cube-fields" class="dimension-group two-columns" hidden>
+              <label class="field">
+                <span>立方体边长 <b>mm</b></span>
+                <input id="cube-side" name="cubeSide" type="number" value="1" min="0.1" step="0.1" inputmode="decimal" aria-describedby="cube-side-error">
+                <small id="cube-side-error" class="field-error"></small>
+              </label>
+            </div>
+            <div id="cylinder-fields" class="dimension-group two-columns" hidden>
+              <label class="field">
+                <span>圆柱直径 <b>mm</b></span>
+                <input id="cylinder-diameter" name="cylinderDiameter" type="number" value="1" min="0.1" step="0.1" inputmode="decimal" aria-describedby="cylinder-diameter-error">
+                <small id="cylinder-diameter-error" class="field-error"></small>
+              </label>
+              <label class="field">
+                <span>圆柱高度 <b>mm</b></span>
+                <input id="cylinder-height" name="cylinderHeight" type="number" value="1" min="0.1" step="0.1" inputmode="decimal" aria-describedby="cylinder-height-error">
+                <small id="cylinder-height-error" class="field-error"></small>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>容器类型与尺寸</legend>
+            <div class="shape-picker container-picker" role="radiogroup" aria-label="选择容器类型">
+              <label class="shape-option">
+                <input type="radio" name="containerShape" value="circular" checked>
+                <span class="shape-icon cylinder-container-icon" aria-hidden="true"></span>
+                <strong>圆柱容器</strong>
+                <small>内径 D · 高度 H</small>
+              </label>
+              <label class="shape-option">
+                <input type="radio" name="containerShape" value="square">
+                <span class="shape-icon square-container-icon" aria-hidden="true"></span>
+                <strong>方形容器</strong>
+                <small>边长 L · 高度 H</small>
+              </label>
+              <label class="shape-option">
+                <input type="radio" name="containerShape" value="rectangular">
+                <span class="shape-icon rectangular-container-icon" aria-hidden="true"></span>
+                <strong>矩形容器</strong>
+                <small>长 L · 宽 W · 高 H</small>
+              </label>
+            </div>
+            <div id="circular-container-fields" class="field-grid two-columns dimension-group">
+              <label class="field">
+                <span>容器内径 <b>mm</b></span>
+                <input id="container-diameter" name="containerDiameter" type="number" value="100" min="0" step="any" inputmode="decimal" aria-describedby="container-diameter-error">
+                <small id="container-diameter-error" class="field-error"></small>
+              </label>
+              <label class="field">
+                <span>装填高度 <b>mm</b></span>
+                <input id="circular-fill-height" name="circularFillHeight" type="number" value="100" min="0" step="any" inputmode="decimal" aria-describedby="circular-fill-height-error">
+                <small id="circular-fill-height-error" class="field-error"></small>
+              </label>
+            </div>
+            <div id="square-container-fields" class="field-grid two-columns dimension-group" hidden>
+              <label class="field">
+                <span>内部边长 <b>mm</b></span>
+                <input id="container-side" name="containerSide" type="number" value="100" min="0" step="any" inputmode="decimal" aria-describedby="container-side-error">
+                <small id="container-side-error" class="field-error"></small>
+              </label>
+              <label class="field">
+                <span>装填高度 <b>mm</b></span>
+                <input id="square-fill-height" name="squareFillHeight" type="number" value="100" min="0" step="any" inputmode="decimal" aria-describedby="square-fill-height-error">
+                <small id="square-fill-height-error" class="field-error"></small>
+              </label>
+            </div>
+            <div id="rectangular-container-fields" class="field-grid three-columns dimension-group" hidden>
+              <label class="field">
+                <span>内部长度 <b>mm</b></span>
+                <input id="container-length" name="containerLength" type="number" value="120" min="0" step="any" inputmode="decimal" aria-describedby="container-length-error">
+                <small id="container-length-error" class="field-error"></small>
+              </label>
+              <label class="field">
+                <span>内部宽度 <b>mm</b></span>
+                <input id="container-breadth" name="containerBreadth" type="number" value="80" min="0" step="any" inputmode="decimal" aria-describedby="container-breadth-error">
+                <small id="container-breadth-error" class="field-error"></small>
+              </label>
+              <label class="field">
+                <span>装填高度 <b>mm</b></span>
+                <input id="rectangular-fill-height" name="rectangularFillHeight" type="number" value="100" min="0" step="any" inputmode="decimal" aria-describedby="rectangular-fill-height-error">
+                <small id="rectangular-fill-height-error" class="field-error"></small>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="form-alert" class="form-alert" role="alert" hidden></div>
+
+          <div class="button-row">
+            <button class="button primary" type="submit"><span>运行计算</span><i aria-hidden="true">→</i></button>
+            <button id="replay-button" class="button secondary" type="button">重播动画</button>
+            <button id="reset-button" class="button ghost" type="button">恢复示例</button>
+          </div>
+        </form>
+
+        <section class="visual-panel" aria-labelledby="simulation-title">
+          <div class="panel-heading visual-heading">
+            <div>
+              <span class="step-index">02</span>
+              <h2 id="simulation-title">颗粒堆积示意</h2>
+            </div>
+            <span id="confidence-badge" class="confidence high"><i></i>高可信度</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="packing-canvas" aria-label="颗粒落入圆柱容器的二维示意动画"></canvas>
+            <div class="canvas-count" aria-label="预计颗粒数量">
+              <span>预计颗粒数量</span>
+              <strong id="canvas-particle-count">≈ 832,500</strong>
+            </div>
+            <div class="canvas-scale">
+              <span>空气 / 空隙</span>
+              <span>颗粒相</span>
+            </div>
+          </div>
+          <div class="visual-note">
+            <span aria-hidden="true">i</span>
+            <p><strong>解释性动画</strong>画面用于表现颗粒形状与空隙，不参与数值计算，也不等同于三维离散元（DEM）仿真。</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title" aria-live="polite">
+        <div class="section-heading">
+          <div>
+            <span class="step-index">03</span>
+            <div>
+              <p class="eyebrow">Calculation Output</p>
+              <h2 id="results-title">估算结果</h2>
+            </div>
+          </div>
+          <div class="result-actions">
+            <p id="result-summary">纯铝 · 1 mm 球体 · 自然松装</p>
+            <button id="export-pdf-button" class="button export-button" type="button">导出 PDF</button>
+          </div>
+        </div>
+
+        <div class="result-hero">
+          <div class="main-result">
+            <span class="metric-label">松散堆积密度</span>
+            <div><strong id="bulk-density">1.499</strong><span>g/cm³</span></div>
+            <p id="bulk-density-kg">1,499 kg/m³</p>
+          </div>
+          <div class="range-result">
+            <span class="metric-label">工程参考范围</span>
+            <strong id="density-range">1.458 — 1.620 g/cm³</strong>
+            <div class="range-bar"><span id="range-center-marker"></span></div>
+            <small>范围反映装填方式、摩擦及表面状态的不确定性</small>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card accent-card">
+            <span class="metric-icon">φ</span>
+            <span>松散堆积率</span>
+            <strong id="packing-fraction">55.5%</strong>
+            <small id="packing-range">范围 54.0%–60.0%</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon">○</span>
+            <span>中心孔隙率</span>
+            <strong id="porosity">44.5%</strong>
+            <small>1 − 堆积率</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon">V</span>
+            <span>容器体积</span>
+            <strong id="container-volume">785.40 cm³</strong>
+            <small id="solid-void-volume">固体 435.90 · 空隙 349.50 cm³</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon">m</span>
+            <span>预计装料质量</span>
+            <strong id="fill-mass">1.177 kg</strong>
+            <small id="fill-mass-range">范围 1.145–1.272 kg</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon">#</span>
+            <span>预计颗粒数量</span>
+            <strong id="particle-count">≈ 832,500</strong>
+            <small id="particle-count-range">范围 810,000–900,000</small>
+          </article>
+          <article class="metric-card confidence-card">
+            <span class="metric-icon">✓</span>
+            <span>容器效应判断</span>
+            <strong id="ratio-display">尺寸比 100.0</strong>
+            <small id="confidence-text">容器效应可近似忽略</small>
+          </article>
+        </div>
+
+        <div class="explanation-grid">
+          <article class="formula-card">
+            <p class="eyebrow">Transparent Formula</p>
+            <h3>计算依据</h3>
+            <div class="formula">ρ<sub>bulk</sub> = ρ<sub>material</sub> × φ</div>
+            <p id="substitution">2.70 × 0.555 = 1.4985 g/cm³</p>
+            <dl>
+              <div><dt>单颗粒体积</dt><dd id="particle-volume">0.5236 mm³</dd></div>
+              <div><dt>形状模型</dt><dd id="model-name">等径球随机松散堆积基准</dd></div>
+            </dl>
+          </article>
+          <article id="confidence-panel" class="confidence-panel high">
+            <div class="confidence-title"><span>可信度说明</span><strong id="confidence-title">高</strong></div>
+            <p id="confidence-detail">容器最小尺寸约为颗粒最大跨度的 100.0 倍，壁效应可近似忽略。</p>
+            <ul id="uncertainty-list">
+              <li>颗粒被视为同材质、同尺寸且无破损</li>
+              <li>未计入湿度、静电、黏附与氧化层</li>
+              <li>生产用途应使用实测松装密度校准</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="method-section" aria-labelledby="method-title">
+        <div>
+          <p class="eyebrow">Model Boundary</p>
+          <h2 id="method-title">模型边界与资料</h2>
+        </div>
+        <div class="method-copy">
+          <p>本工具适用于同尺寸、无黏附的规则颗粒自然松装估算。材料预设采用室温典型密度，合金成分、制备状态和温度变化时应以实测值覆盖。窄容器中的堆积率可能随尺寸比非单调变化，因此这里只分级提示壁效应，不对结果施加未经验证的通用修正。</p>
+          <nav aria-label="参考资料">
+            <a href="https://periodic-table.rsc.org/" target="_blank" rel="noreferrer">元素密度资料 ↗</a>
+            <a href="https://www.metalpowder.sandvik/en/products/metal-powder-alloys/austenitic-stainless-steel/osprey-316l/" target="_blank" rel="noreferrer">316L 材料数据 ↗</a>
+            <a href="https://research.ibm.com/publications/random-loose-packings-of-uniform-spheres-and-the-dilatancy-onset" target="_blank" rel="noreferrer">球形松散堆积研究 ↗</a>
+            <a href="https://pubmed.ncbi.nlm.nih.gov/21230669/" target="_blank" rel="noreferrer">规则多面体实验 ↗</a>
+            <a href="https://pure.tue.nl/ws/portalfiles/portal/347594205/ufn245d.pdf" target="_blank" rel="noreferrer">圆柱长径比模型 ↗</a>
+            <a href="https://scielo.org.mx/pdf/rmfe/v61n1/v61n1a5.pdf" target="_blank" rel="noreferrer">容器壁效应综述 ↗</a>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>颗粒堆积实验室</span>
+      <p>工程估算结果不替代材料实测数据</p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
