@@ -171,7 +171,7 @@
           <div id="form-alert" class="form-alert" role="alert" hidden></div>
 
           <div class="button-row">
-            <button class="button primary" type="submit"><span>运行计算</span><i aria-hidden="true">→</i></button>
+            <button id="calculate-button" class="button primary" type="submit"><span>重新估算</span><i aria-hidden="true">→</i></button>
             <button id="replay-button" class="button secondary" type="button">重播动画</button>
             <button id="reset-button" class="button ghost" type="button">恢复示例</button>
           </div>
@@ -213,10 +213,14 @@
             </div>
           </div>
           <div class="result-actions">
-            <p id="result-summary">纯铝 · 1 mm 球体 · 自然松装</p>
+            <div class="result-context" aria-label="本次估算采用的材料参数">
+              <div><span>当前材料</span><strong id="current-material">纯铝</strong></div>
+              <div><span>材料真密度</span><strong id="current-density">2.70 g/cm³</strong></div>
+            </div>
             <button id="export-pdf-button" class="button export-button" type="button">导出 PDF</button>
           </div>
         </div>
+        <p id="result-summary" class="result-summary">1 mm 球体 · 圆柱容器 · 自然松装</p>
 
         <div class="result-hero">
           <div class="main-result">

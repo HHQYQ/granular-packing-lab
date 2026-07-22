@@ -244,7 +244,6 @@
   let animationFrame = 0;
   let particles = [];
   let resizeTimer = 0;
-  let calculationTimer = 0;
 
   const fields = {
     materialName: document.getElementById("material-name"),
@@ -315,8 +314,7 @@
       fields.materialName.hidden = true;
       syncMaterialDensity();
     }
-    clearTimeout(calculationTimer);
-    calculationTimer = setTimeout(runCalculation, 0);
+    markDirty();
   }
 
   function readInput() {
@@ -405,7 +403,9 @@
   function renderResult(result) {
     const model = result.model;
     const containerLabel = result.containerShape === "square" ? "方形容器" : result.containerShape === "rectangular" ? "矩形容器" : "圆柱容器";
-    setText("result-summary", `${result.materialName} · ${result.particle.sizeText} ${SHAPE_LABELS[result.shape]} · ${containerLabel}`);
+    setText("current-material", result.materialName);
+    setText("current-density", `${formatNumber(result.density, 3, 2)} g/cm³`);
+    setText("result-summary", `${result.particle.sizeText} ${SHAPE_LABELS[result.shape]} · ${containerLabel} · 自然松装`);
     setText("bulk-density", formatNumber(result.bulk.center, 3, 3));
     setText("bulk-density-kg", `${formatNumber(result.bulk.center * 1000, 0)} kg/m³`);
     setText("density-range", `${formatNumber(result.bulk.low, 3, 3)} — ${formatNumber(result.bulk.high, 3, 3)} g/cm³`);
@@ -856,9 +856,28 @@
       lastResult = result;
       renderResult(result);
       startAnimation(result);
+      clearDirty();
     } catch (error) {
       showAlert(error.message || "无法完成计算，请检查输入参数。 ");
     }
+  }
+
+  function markDirty() {
+    const button = document.getElementById("calculate-button");
+    button.classList.add("pending");
+    button.querySelector("span").textContent = "参数已修改 · 重新估算";
+    const exportButton = document.getElementById("export-pdf-button");
+    exportButton.disabled = true;
+    exportButton.title = "请先重新估算，再导出本次结果";
+  }
+
+  function clearDirty() {
+    const button = document.getElementById("calculate-button");
+    button.classList.remove("pending");
+    button.querySelector("span").textContent = "重新估算";
+    const exportButton = document.getElementById("export-pdf-button");
+    exportButton.disabled = false;
+    exportButton.removeAttribute("title");
   }
 
   function resetForm() {
@@ -882,17 +901,17 @@
     syncMaterialDensity();
     updateShapeFields();
     updateContainerFields();
-    runCalculation();
+    markDirty();
   }
 
   form.addEventListener("submit", runCalculation);
   form.querySelectorAll('[name="shape"]').forEach((radio) => radio.addEventListener("change", () => {
     updateShapeFields();
-    runCalculation();
+    markDirty();
   }));
   form.querySelectorAll('[name="containerShape"]').forEach((radio) => radio.addEventListener("change", () => {
     updateContainerFields();
-    runCalculation();
+    markDirty();
   }));
   fields.materialName.addEventListener("input", syncMaterialDensity);
   fields.materialName.addEventListener("change", syncMaterialDensity);
@@ -905,8 +924,7 @@
       const error = document.getElementById(`${field.id}-error`);
       if (error) error.textContent = "";
     }
-    clearTimeout(calculationTimer);
-    calculationTimer = setTimeout(runCalculation, 320);
+    markDirty();
   }));
   document.getElementById("replay-button").addEventListener("click", () => { if (lastResult) startAnimation(lastResult); });
   document.getElementById("reset-button").addEventListener("click", resetForm);
